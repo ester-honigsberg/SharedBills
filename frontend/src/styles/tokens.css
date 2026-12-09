@@ -1,0 +1,58 @@
+/* ===== Design tokens ===== */
+:root {
+  /* צבעי בסיס */
+  --ink: #16213a;
+  --ink-hover: #26365f;
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --line: #dde2ea;
+  --line-strong: #c5ccd8;
+
+  /* טקסט */
+  --text: #16213a;
+  --text-2: #4a5772;
+  --text-3: #66738d;
+
+  /* שני סוגי המונים: חשמל (ענבר) ומים (כחול) */
+  --electric: #e39a00;
+  --electric-soft: #fff3d4;
+  --electric-ink: #7a4b00;
+  --water: #1b73c9;
+  --water-soft: #e3effb;
+  --water-ink: #0f4c8a;
+
+  /* מצבים */
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --danger-line: #f4c2bd;
+  --success: #1b7a4b;
+  --success-soft: #e5f4ec;
+  --success-line: #b5dec6;
+  --info-soft: #eaf0fb;
+  --info-line: #c3d3ef;
+  --focus: #2f6fed;
+
+  /* טיפוגרפיה */
+  --font-body: "Heebo Variable", "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
+
+  /* צורות */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --rail-width: 236px;
+}
+
+/* ערכת הצבעים של סוג המונה הנוכחי */
+[data-utility="electricity"] {
+  --u: var(--electric);
+  --u-soft: var(--electric-soft);
+  --u-ink: var(--electric-ink);
+}
+
+[data-utility="water"] {
+  --u: var(--water);
+  --u-soft: var(--water-soft);
+  --u-ink: var(--water-ink);
+}

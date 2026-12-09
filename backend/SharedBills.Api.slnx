@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SharedBills.Api/SharedBills.Api.csproj" />
+  <Project Path="SharedBills.Tests/SharedBills.Tests.csproj" />
+</Solution>
