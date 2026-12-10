@@ -39,7 +39,7 @@ export function PartnersPage() {
     <>
       <PageHeader
         title="שותפים וקריאות"
-        description="השותפים הרשומים במערכת. פתיחת חשבון מציגה את הקריאות שלו."
+        description="השותפים הרשומים במערכת. פתיחת חשבון מציגה את קריאות השותף."
         actions={
           <Button
             variant="primary"
@@ -68,6 +68,9 @@ export function PartnersPage() {
       {dialog && (
         <PartnerFormDialog
           partner={dialog.mode === "edit" ? dialog.partner : undefined}
+          currentPrimary={partners.find(
+            (p) => p.isPrimary && (dialog.mode === "add" || p.id !== dialog.partner.id)
+          )}
           saving={saving}
           error={error}
           onClose={() => setDialog(null)}
@@ -76,6 +79,8 @@ export function PartnersPage() {
               ? updatePartner(dialog.partner, {
                   name: values.name,
                   email: values.email,
+                  isPrimary: values.isPrimary,
+                  bankDetails: values.bankDetails,
                 })
               : addPartner({ ...values, isActive: true })
           }

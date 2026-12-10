@@ -14,7 +14,7 @@ export function useEmailOutbox() {
   useEffect(() => {
     const controller = new AbortController();
 
-    apiFetch("/EmailOutbox", "טעינת תור המיילים נכשלה", {
+    apiFetch("/EmailOutbox", "טעינת תור הדואר נכשלה", {
       signal: controller.signal,
     })
       .then((response) => response.json())
@@ -24,7 +24,7 @@ export function useEmailOutbox() {
         // בכשל רענון נשארים עם הנתונים האחרונים שנטענו
         setState((prev) => ({
           messages: prev?.messages ?? [],
-          error: errorMessage(err, "טעינת תור המיילים נכשלה."),
+          error: errorMessage(err, "טעינת תור הדואר נכשלה."),
         }));
       });
 

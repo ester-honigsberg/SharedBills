@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SharedBills.Api.Data;
 using SharedBills.Api.Services;
 using SharedBills.Api.Services.Agent;
+using SharedBills.Api.Services.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +38,19 @@ builder.Services.AddScoped<EmailOutboxService>();
 builder.Services.AddScoped<EmailOutboxProcessor>();
 builder.Services.AddHostedService<EmailOutboxWorker>();
 
+// כניסה בסיסמה: אסימונים בזיכרון, ואיפוס במייל כשיש חיבור
+builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(sp =>
+{
+    var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AuthOptions>>().Value;
+    return new AuthState(
+        sp.GetRequiredService<TimeProvider>(),
+        TimeSpan.FromHours(Math.Max(1, options.SessionHours)));
+});
+builder.Services.AddSingleton<IPasswordResetMailer, PasswordResetMailer>();
+builder.Services.AddScoped<AuthService>();
+
 // חישובים (משותף לקונטרולר ולסוכן)
 builder.Services.AddScoped<CalculationService>();
 
@@ -65,6 +79,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("Frontend");
+app.UseMiddleware<AuthMiddleware>();
 
 app.MapControllers();
 

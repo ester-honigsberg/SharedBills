@@ -2,7 +2,9 @@
 export const API_BASE: string =
   import.meta.env.VITE_API_URL ?? "http://localhost:5143/api";
 
-const OFFLINE_MESSAGE = "לא ניתן להתחבר לשרת. בדקי שהשרת פועל.";
+import { getToken, setToken } from "./authToken";
+
+const OFFLINE_MESSAGE = "לא ניתן להתחבר לשרת. בדוק שהשרת פועל.";
 
 // הופך תשובת שגיאה של השרת להודעה קריאה
 async function getErrorMessage(
@@ -56,11 +58,21 @@ export async function apiFetch(
 ): Promise<Response> {
   let response: Response;
 
+  const token = getToken();
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
   try {
-    response = await fetch(`${API_BASE}${path}`, init);
+    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
   } catch (error) {
     if (isAbortError(error)) throw error;
     throw new Error(OFFLINE_MESSAGE, { cause: error });
+  }
+
+  // כניסה שפג תוקפה: מנקים את האסימון והמערכת מציגה את מסך הכניסה.
+  // מסלולי /auth מטפלים בשגיאות שלהם בעצמם (למשל סיסמה שגויה).
+  if (response.status === 401 && !path.startsWith("/auth/")) {
+    setToken(null);
   }
 
   if (!response.ok) {

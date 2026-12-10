@@ -42,7 +42,7 @@ function emailMessages(result: CalculationSaveResult) {
         : `החישוב נשמר. ${emails.queued} דוחות נוספו לתור השליחה, והם יישלחו כשיש חיבור לאינטרנט.`;
 
   const skipped = emails.skippedNoEmail.length
-    ? `לא נוצר דוח עבור ${emails.skippedNoEmail.join(", ")}: לא הוגדרה כתובת מייל.`
+    ? `לא נוצר דוח עבור ${emails.skippedNoEmail.join(", ")}: לא הוגדרה כתובת דואר אלקטרוני.`
     : "";
 
   return { success, skipped };
@@ -152,7 +152,7 @@ export function CalculationDialog({
             onChange={(e) => setSendEmail(e.target.checked)}
           />
           <span>
-            הכנת דוח מייל לשותף הראשי ולשותף שחושב
+            הכנת דוח בדואר אלקטרוני לשותף הראשי ולשותף שחושב
             <span className="field-hint">הדוח יישלח אוטומטית כשיש חיבור לאינטרנט.</span>
           </span>
         </label>

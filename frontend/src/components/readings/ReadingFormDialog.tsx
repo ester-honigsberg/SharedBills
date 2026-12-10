@@ -16,6 +16,7 @@ import {
 } from "../../utils/readingValidation";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
+import { DateInput } from "../ui/DateInput";
 import { Field } from "../ui/Field";
 import { Modal } from "../ui/Modal";
 
@@ -128,11 +129,9 @@ export function ReadingFormDialog({
     >
       <div className="form-grid form-grid--two">
         <Field label="מתאריך">
-          <input
-            className="input"
-            type="date"
+          <DateInput
             value={values.previousDate}
-            onChange={(e) => setField("previousDate", e.target.value)}
+            onChange={(iso) => setField("previousDate", iso)}
             autoFocus
           />
         </Field>
@@ -145,12 +144,9 @@ export function ReadingFormDialog({
               : "התאריך האחרון נכלל בתקופה"
           }
         >
-          <input
-            className="input"
-            type="date"
+          <DateInput
             value={values.currentDate}
-            min={values.previousDate || undefined}
-            onChange={(e) => setField("currentDate", e.target.value)}
+            onChange={(iso) => setField("currentDate", iso)}
           />
         </Field>
 

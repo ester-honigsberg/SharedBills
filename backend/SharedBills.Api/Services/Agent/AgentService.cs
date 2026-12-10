@@ -6,7 +6,7 @@ namespace SharedBills.Api.Services.Agent;
 
 /// <summary>
 /// לולאת הסוכן: שולחת את השיחה ל-Claude, מפעילה את הכלים שהוא מבקש ומחזירה את התוצאות.
-/// פעולות כתיבה (RequiresApproval) אף פעם לא מתבצעות לפני שהמשתמשת אישרה אותן במפורש.
+/// פעולות כתיבה (RequiresApproval) אף פעם לא מתבצעות לפני שהמשתמש אישרה אותן במפורש.
 /// השער הזה נאכף בקוד, לא בהוראות למודל.
 /// </summary>
 public class AgentService
@@ -435,7 +435,7 @@ public class AgentService
     }
 
     /// <summary>
-    /// מוסיף את הודעת המשתמשת. אם ההודעה האחרונה בהיסטוריה היא כבר של המשתמשת
+    /// מוסיף את הודעת המשתמש. אם ההודעה האחרונה בהיסטוריה היא כבר של המשתמש
     /// (למשל תוצאות כלים אחרי כשל), מצרפים אליה, כדי לשמור על חלופת תפקידים תקינה.
     /// </summary>
     private static UserTextUndo AppendUserText(AgentConversation conversation, string text)
@@ -475,7 +475,7 @@ public class AgentService
         };
     }
 
-    // אם נוספה הודעה אחרי הודעת המשתמשת, המודל כבר ענה ואין מה לבטל
+    // אם נוספה הודעה אחרי הודעת המשתמש, המודל כבר ענה ואין מה לבטל
     private static bool HasAssistantReplyAfter(AgentConversation conversation, UserTextUndo undo) =>
         conversation.Messages.Count > undo.MessageCountAfter;
 

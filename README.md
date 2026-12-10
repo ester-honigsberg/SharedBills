@@ -61,4 +61,4 @@ Without a key the assistant is shown as not configured and the rest of the app w
 - Failures (network, invalid key, rate limits) are mapped to clear user-facing messages, and the agent is optional: the rest of the app does not depend on it.
 
 ## Security
-Intended for local use; there is no authentication. Do not expose the server to a public network without adding authentication and HTTPS.
+Access is protected by a password (PBKDF2 hash, lockout after failed attempts, reset by email code when online or via a local config flag when offline). Intended for local use; do not expose the server to a network without HTTPS.

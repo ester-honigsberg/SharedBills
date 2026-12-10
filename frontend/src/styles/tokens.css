@@ -21,6 +21,10 @@
   --water: #1b73c9;
   --water-soft: #e3effb;
   --water-ink: #0f4c8a;
+  /* כללי: גוון כחול-כהה מתוך צבע הבסיס של המערכת (הסרגל הצדדי) */
+  --general: #3d4f73;
+  --general-soft: #e8ecf3;
+  --general-ink: var(--ink);
 
   /* מצבים */
   --danger: #b42318;
@@ -55,4 +59,11 @@
   --u: var(--water);
   --u-soft: var(--water-soft);
   --u-ink: var(--water-ink);
+}
+
+/* תעריפים כלליים (מע״מ ועוד) */
+[data-utility="general"] {
+  --u: var(--general);
+  --u-soft: var(--general-soft);
+  --u-ink: var(--general-ink);
 }

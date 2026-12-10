@@ -38,8 +38,8 @@ export function AgentPage() {
   return (
     <>
       <PageHeader
-        title="עוזר חכם"
-        description="שאלי על הקריאות והחישובים בשפה חופשית. פעולות שמשנות נתונים מתבצעות רק באישורך."
+        title="שאל את בילס"
+        description="שאל על הקריאות והחישובים בשפה חופשית. פעולות שמשנות נתונים מתבצעות רק באישורך."
         actions={
           messages.length > 0 && (
             <Button
@@ -68,7 +68,7 @@ export function AgentPage() {
           {messages.length === 0 && (
             <div className="chat-empty">
               <Sparkles size={28} aria-hidden="true" />
-              <p>במה אפשר לעזור?</p>
+              <p>היי, אני בילס, העוזר החכם. במה אפשר לעזור?</p>
               <div className="chat-chips">
                 {suggestions.map((s) => (
                   <button
@@ -111,7 +111,7 @@ export function AgentPage() {
 
           {busy && (
             <div className="bubble bubble--assistant bubble--typing" role="status">
-              <span className="sr-only">העוזר חושב</span>
+              <span className="visually-hidden">העוזר חושב</span>
               <i /> <i /> <i />
             </div>
           )}
@@ -131,7 +131,7 @@ export function AgentPage() {
                 e.currentTarget.form?.requestSubmit();
               }
             }}
-            placeholder="כתבי הודעה…"
+            placeholder="כתוב הודעה…"
             aria-label="הודעה לעוזר"
             rows={1}
             maxLength={4000}

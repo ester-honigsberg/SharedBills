@@ -18,7 +18,7 @@ public class AgentOptions
 }
 
 /// <summary>הגדרת כלי שהסוכן יכול להפעיל.</summary>
-/// <param name="RequiresApproval">פעולת כתיבה: לא מתבצעת בלי אישור מפורש של המשתמשת.</param>
+/// <param name="RequiresApproval">פעולת כתיבה: לא מתבצעת בלי אישור מפורש של המשתמש.</param>
 public record AgentToolDefinition(
     string Name,
     string Description,
@@ -31,7 +31,7 @@ public record ToolUse(string Id, string Name, JsonObject Input);
 
 public record AgentStep(string Tool, bool IsError);
 
-/// <summary>פעולה שממתינה לאישור המשתמשת.</summary>
+/// <summary>פעולה שממתינה לאישור המשתמש.</summary>
 public record PendingApproval(string ToolUseId, string Tool, JsonObject Input, string Description);
 
 public record ApprovalDecision(string ToolUseId, bool Approved);

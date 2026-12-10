@@ -6,6 +6,7 @@ export type Partner = {
   email: string | null;
   isPrimary: boolean;
   isActive: boolean;
+  bankDetails: string | null;
 };
 
 export type PartnerInput = Omit<Partner, "id">;

@@ -18,6 +18,10 @@ public class Partner
     // האם זה השותף שעל שמו רשום מונה החשמל הראשי?
     public bool IsPrimary { get; set; }
 
+    // פרטי הבנק לתשלום (אופציונלי). נשמרים רק אצל השותף הראשי ומופיעים בדוח לשותף שחושב.
+    [MaxLength(500)]
+    public string? BankDetails { get; set; }
+
     // מאפשר להפסיק להשתמש בשותף בלי למחוק את ההיסטוריה שלו
     public bool IsActive { get; set; } = true;
 }

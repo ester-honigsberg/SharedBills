@@ -12,7 +12,9 @@ namespace SharedBills.Api.Services;
 public record ProcessResult(int Sent, int StillPending, string? Info);
 
 /// <summary>
-/// שולח הודעות ממתינות מהתור. אם אין חיבור לשרת המייל, לא עושה כלום וההודעות נשארות ממתינות.
+/// שולח הודעות ממתינות מהתור.
+/// - SMTP לא מוגדר או אין חיבור לאינטרנט: ההודעות נשארות ממתינות (לא נספר ניסיון).
+/// - השרת זמין אבל ההתחברות או השליחה נכשלו: נספר ניסיון; אחרי MaxAttempts - "נכשלה".
 /// </summary>
 public class EmailOutboxProcessor
 {
@@ -43,11 +45,13 @@ public class EmailOutboxProcessor
         if (pending.Count == 0)
             return new ProcessResult(0, 0, null);
 
+        // SMTP לא מוגדר / אין אינטרנט: זה לא ניסיון שליחה שנכשל, ההודעות ממתינות.
+        // הסיבה נשמרת כדי שתוצג ברשימה ולא ייראה שהן "תקועות" בלי הסבר.
         if (!_options.IsConfigured)
-            return new ProcessResult(0, pending.Count, "שרת המייל (SMTP) לא הוגדר.");
+            return await KeepPendingAsync(pending, "שרת המייל (SMTP) לא הוגדר. ההודעות ימתינו לשליחה.", ct);
 
         if (!await HasConnectivityAsync(ct))
-            return new ProcessResult(0, pending.Count, "אין חיבור לשרת המייל. ההודעות ימתינו לשליחה.");
+            return await KeepPendingAsync(pending, "אין חיבור לשרת המייל. ההודעות ימתינו לשליחה.", ct);
 
         using var client = new SmtpClient();
 
@@ -60,15 +64,22 @@ public class EmailOutboxProcessor
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // כשל התחברות/הזדהות אינו קשור להודעה עצמה - לא סופרים ניסיון, רק מתעדים
+            // השרת זמין אבל ההתחברות/ההזדהות נכשלה (למשל סיסמה שגויה) - זה ניסיון שליחה כושל
             _logger.LogWarning(ex, "התחברות לשרת המייל נכשלה");
+
+            var failed = 0;
             foreach (var m in pending)
-                m.LastError = Truncate(ex.Message);
+            {
+                if (RegisterFailure(m, ex.Message))
+                    failed++;
+            }
+
             await _db.SaveChangesAsync(ct);
-            return new ProcessResult(0, pending.Count, "ההתחברות לשרת המייל נכשלה: " + ex.Message);
+            return new ProcessResult(0, pending.Count - failed, "ההתחברות לשרת המייל נכשלה: " + ex.Message);
         }
 
         var sent = 0;
+        var failedNow = 0;
 
         foreach (var message in pending)
         {
@@ -83,11 +94,8 @@ public class EmailOutboxProcessor
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                message.Attempts++;
-                message.LastError = Truncate(ex.Message);
-
-                if (message.Attempts >= _options.MaxAttempts)
-                    message.Status = EmailStatus.Failed;
+                if (RegisterFailure(message, ex.Message))
+                    failedNow++;
 
                 _logger.LogWarning(ex, "שליחת הודעה {Id} נכשלה", message.Id);
             }
@@ -98,7 +106,33 @@ public class EmailOutboxProcessor
         try { await client.DisconnectAsync(true, ct); }
         catch { /* אין חשיבות לכשל בניתוק */ }
 
-        return new ProcessResult(sent, pending.Count - sent, null);
+        return new ProcessResult(sent, pending.Count - sent - failedNow, null);
+    }
+
+    /// <summary>
+    /// רישום ניסיון שליחה כושל. אחרי MaxAttempts כשלונות ההודעה עוברת לסטטוס "נכשלה".
+    /// מחזיר true אם ההודעה סומנה עכשיו ככושלת.
+    /// </summary>
+    private bool RegisterFailure(EmailOutboxMessage message, string error)
+    {
+        message.Attempts++;
+        message.LastError = Truncate(error);
+
+        if (message.Attempts < Math.Max(1, _options.MaxAttempts))
+            return false;
+
+        message.Status = EmailStatus.Failed;
+        return true;
+    }
+
+    private async Task<ProcessResult> KeepPendingAsync(
+        List<EmailOutboxMessage> pending, string reason, CancellationToken ct)
+    {
+        foreach (var m in pending)
+            m.LastError = reason;
+
+        await _db.SaveChangesAsync(ct);
+        return new ProcessResult(0, pending.Count, reason);
     }
 
     private MimeMessage BuildMimeMessage(EmailOutboxMessage message)

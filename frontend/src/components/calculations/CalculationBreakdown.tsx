@@ -1,6 +1,10 @@
 import { METER_TYPE, type Calculation } from "../../types";
 import { formatDate, formatMoney, formatNumber } from "../../utils/format";
 
+// תעריפים וסכומי ביניים - 4 ספרות אחרי הנקודה; רק הסה״כ לתשלום מעוגל ל-2
+const price = (v: number) => formatNumber(v, 4);
+const amount = (v: number) => formatMoney(v, 4);
+
 type Row = { label: string; how?: string; value: string };
 
 function buildRows(c: Calculation): Row[] {
@@ -11,18 +15,18 @@ function buildRows(c: Calculation): Row[] {
     return [
       {
         label: "תשלום בגין צריכה",
-        how: `${formatNumber(measured)} קוט״ש × ${formatNumber(c.electricityPricePerKwh, 4)}`,
-        value: formatMoney(c.consumptionAmount),
+        how: `${formatNumber(measured)} קוט״ש × ${price(c.electricityPricePerKwh)}`,
+        value: amount(c.consumptionAmount),
       },
       {
         label: "תשלום קבוע",
-        how: `(${formatNumber(c.electricityFixedDistributionPrice)} + ${formatNumber(c.electricityFixedSupplyPrice)}) × 12 ÷ 365 × ${c.days} ימים ÷ ${n} שותפים`,
-        value: formatMoney(c.fixedAmount),
+        how: `(${price(c.electricityFixedDistributionPrice)} + ${price(c.electricityFixedSupplyPrice)}) × 12 ÷ 365 × ${c.days} ימים ÷ ${n} שותפים`,
+        value: amount(c.fixedAmount),
       },
       {
         label: "תשלום בגין הספק",
-        how: `${formatNumber(c.electricityKvaPrice)} × ${formatNumber(c.electricityKvaQuantity)} ÷ 365 × ${c.days} ימים ÷ ${n} שותפים`,
-        value: formatMoney(c.kvaAmount),
+        how: `${price(c.electricityKvaPrice)} × ${formatNumber(c.electricityKvaQuantity)} ÷ 365 × ${c.days} ימים ÷ ${n} שותפים`,
+        value: amount(c.kvaAmount),
       },
     ];
   }
@@ -42,8 +46,8 @@ function buildRows(c: Calculation): Row[] {
     },
     {
       label: "תשלום בגין צריכה",
-      how: `${formatNumber(totalConsumption, 4)} מ״ק × ${formatNumber(c.waterPricePerCubicMeter, 4)}`,
-      value: formatMoney(c.consumptionAmount),
+      how: `${formatNumber(totalConsumption, 4)} מ״ק × ${price(c.waterPricePerCubicMeter)}`,
+      value: amount(c.consumptionAmount),
     },
   ];
 }
@@ -89,12 +93,12 @@ export function CalculationBreakdown({ calculation: c }: { calculation: Calculat
 
         <div className="breakdown-row breakdown-row--sum">
           <strong>סה״כ לפני מע״מ</strong>
-          <span className="breakdown-value">{formatMoney(c.subtotalBeforeVat)}</span>
+          <span className="breakdown-value">{amount(c.subtotalBeforeVat)}</span>
         </div>
 
         <div className="breakdown-row breakdown-row--sum">
           <strong>מע״מ {vatPercent}%</strong>
-          <span className="breakdown-value">{formatMoney(c.vatAmount)}</span>
+          <span className="breakdown-value">{amount(c.vatAmount)}</span>
         </div>
 
         <div className="breakdown-row breakdown-row--total">

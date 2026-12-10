@@ -32,6 +32,7 @@
 
 .btn--secondary {
   background: var(--surface);
+  color: var(--text);
   border-color: var(--line-strong);
 }
 
@@ -93,6 +94,7 @@
 /* ===== שדות ===== */
 .field {
   display: grid;
+  align-content: start; /* הערה מתחת לשדה אחד לא דוחפת את השדות שלידו */
   gap: 6px;
 }
 
@@ -142,6 +144,7 @@
 
 .form-grid--two {
   grid-template-columns: repeat(2, 1fr);
+  align-items: start;
 }
 
 /* ===== תגיות ===== */
@@ -397,6 +400,7 @@
   justify-content: center;
   padding: 20px;
   background: rgb(22 33 58 / 0.45);
+  color: var(--text);
 }
 
 .modal {
@@ -520,4 +524,65 @@
 
 .nowrap {
   white-space: nowrap;
+}
+
+/* רוחב קבוע לסטטוס ולכפתור ההשבתה, כדי שהעמודות לא יזוזו בכל שינוי */
+.status-slot {
+  display: inline-flex;
+  min-width: 76px;
+}
+
+.btn--fixed {
+  min-width: 76px;
+  justify-content: center;
+}
+
+.input--area {
+  height: auto;
+  padding-block: 10px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ===== שדה תאריך עם הקלדה חופשית ===== */
+.date-input {
+  position: relative;
+  display: block;
+}
+
+.date-input .input {
+  text-align: right;
+  padding-inline-end: 40px; /* מקום לכפתור לוח השנה (בצד שמאל) */
+  font-variant-numeric: tabular-nums;
+}
+
+.date-input .input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.date-input__btn {
+  position: absolute;
+  inset-block: 0;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.date-input__btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.date-input__picker {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }

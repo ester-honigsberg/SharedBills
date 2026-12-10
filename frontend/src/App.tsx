@@ -5,9 +5,10 @@ import { AgentPage } from "./components/agent/AgentPage";
 import { EmailsPage } from "./components/emails/EmailsPage";
 import { PartnersPage } from "./components/partners/PartnersPage";
 import UtilityTariffSettings from "./components/settings/UtilityTariffSettings";
+import { AuthGate } from "./components/auth/AuthGate";
 import type { Page } from "./types";
 
-function App() {
+function Shell() {
   const [page, setPage] = useState<Page>("dashboard");
 
   return (
@@ -24,6 +25,14 @@ function App() {
         </div>
       </main>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <AuthGate>
+      <Shell />
+    </AuthGate>
   );
 }
 

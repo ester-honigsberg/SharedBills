@@ -30,12 +30,13 @@ public class UtilityCalculatorTests
             MeterType.Electricity, Start, End, 1000m, 1450m, 3, Tariffs()));
 
         Assert.Equal(61, r.Days);
-        Assert.Equal(270.00m, r.ConsumptionAmount);
-        Assert.Equal(33.42m, r.FixedAmount);
-        Assert.Equal(22.28m, r.KvaAmount);
-        Assert.Equal(325.70m, r.SubtotalBeforeVat);
-        Assert.Equal(58.63m, r.VatAmount);
-        Assert.Equal(384.33m, r.TotalAmount);
+        // סכומי ביניים ב-4 ספרות, רק הסה"כ מעוגל לשתי ספרות
+        Assert.Equal(270.0000m, r.ConsumptionAmount);
+        Assert.Equal(33.4247m, r.FixedAmount);
+        Assert.Equal(22.2831m, r.KvaAmount);
+        Assert.Equal(325.7078m, r.SubtotalBeforeVat);
+        Assert.Equal(58.6274m, r.VatAmount);
+        Assert.Equal(384.34m, r.TotalAmount);
     }
 
     [Fact]
@@ -47,8 +48,26 @@ public class UtilityCalculatorTests
         // 0.8 * 61 / 60 / 3 = 0.2711
         Assert.Equal(0.2711m, r.SharedWaterDifference);
         Assert.Equal(110.44m, r.ConsumptionAmount);
-        Assert.Equal(19.88m, r.VatAmount);
+        Assert.Equal(19.8792m, r.VatAmount);
         Assert.Equal(130.32m, r.TotalAmount);
+    }
+
+    [Fact]
+    public void Electricity_FourDecimalPriceIsNotRoundedBeforeTotal()
+    {
+        var tariffs = Tariffs();
+        tariffs.ElectricityPricePerKwh = 0.5383m;
+        tariffs.ElectricityFixedDistributionPrice = 0m;
+        tariffs.ElectricityFixedSupplyPrice = 0m;
+        tariffs.ElectricityKvaPrice = 0m;
+
+        var r = UtilityCalculator.Calculate(new UtilityCalculationInput(
+            MeterType.Electricity, Start, End, 0m, 137m, 1, tariffs));
+
+        // 137 × 0.5383 = 73.7471; מע"מ 13.274478 → 13.2745; סה"כ 87.0216 → 87.02
+        Assert.Equal(73.7471m, r.ConsumptionAmount);
+        Assert.Equal(13.2745m, r.VatAmount);
+        Assert.Equal(87.02m, r.TotalAmount);
     }
 
     [Fact]

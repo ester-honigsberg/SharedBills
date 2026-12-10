@@ -37,7 +37,12 @@ public class EmailOutboxService
         if (primary != null && primary.Id != partner.Id)
             recipients.Add(primary);
 
-        var report = UtilityReportBuilder.Build(calculation, partner.Name, _report.PaymentInstructions);
+        // פרטי הבנק של השותף הראשי קודמים להגדרה הכללית שבקובץ ההגדרות
+        var paymentInstructions = !string.IsNullOrWhiteSpace(primary?.BankDetails)
+            ? primary!.BankDetails!
+            : _report.PaymentInstructions;
+
+        var report = UtilityReportBuilder.Build(calculation, partner.Name, paymentInstructions);
 
         var skipped = new List<string>();
         var queued = 0;

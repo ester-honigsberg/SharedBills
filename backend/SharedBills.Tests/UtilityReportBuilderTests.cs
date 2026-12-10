@@ -59,4 +59,18 @@ public class UtilityReportBuilderTests
 
         Assert.DoesNotContain("נא להעביר", report.Html);
     }
+
+    [Fact]
+    public void Electricity_ShowsFourDecimalPriceAndIntermediateAmounts()
+    {
+        var c = ElectricityCalc();
+        c.ElectricityPricePerKwh = 0.5383m;
+        c.ConsumptionAmount = 242.235m;
+
+        var report = UtilityReportBuilder.Build(c, "כהן", "");
+
+        Assert.Contains("0.5383", report.Html);
+        Assert.Contains("242.2350", report.Html);
+        Assert.Contains("384.33", report.Html);
+    }
 }

@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { Droplets, Save, Zap, type LucideIcon } from "lucide-react";
+import { Droplets, Save, SlidersHorizontal, Zap, type LucideIcon } from "lucide-react";
+import type { UtilityType } from "../../types";
+import { SegmentedTabs } from "../ui/UtilityTabs";
+import { UTILITY_TABS, type SegmentedTab } from "../ui/tabs";
 import { apiFetch, errorMessage, jsonRequest } from "../../api";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
@@ -23,19 +26,26 @@ type NumericField = Exclude<keyof TariffSettings, "id">;
 
 type FieldDef = { field: NumericField; label: string; unit: string; step?: string };
 
+type TabKey = "general" | UtilityType;
+
 type GroupDef = {
+  key: TabKey;
   title: string;
-  utility?: "electricity" | "water";
+  utility?: UtilityType | "general";
   icon?: LucideIcon;
   fields: FieldDef[];
 };
 
 const groups: GroupDef[] = [
   {
+    key: "general",
     title: "כללי",
+    utility: "general",
+    icon: SlidersHorizontal,
     fields: [{ field: "vatRate", label: "שיעור מע״מ", unit: "למשל 0.18", step: "0.01" }],
   },
   {
+    key: "electricity",
     title: "חשמל",
     utility: "electricity",
     icon: Zap,
@@ -48,6 +58,7 @@ const groups: GroupDef[] = [
     ],
   },
   {
+    key: "water",
     title: "מים",
     utility: "water",
     icon: Droplets,
@@ -59,6 +70,11 @@ const groups: GroupDef[] = [
   },
 ];
 
+const TABS: readonly SegmentedTab<TabKey>[] = [
+  { value: "general", label: "כללי", icon: SlidersHorizontal, utility: "general" },
+  ...UTILITY_TABS,
+];
+
 type Message = { tone: "success" | "error"; text: string };
 
 function UtilityTariffSettings() {
@@ -66,6 +82,7 @@ function UtilityTariffSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [tab, setTab] = useState<TabKey>("general");
 
   useEffect(() => {
     apiFetch("/UtilityTariffSettings", "שגיאה בטעינת ההגדרות")
@@ -133,7 +150,17 @@ function UtilityTariffSettings() {
 
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
 
-      {groups.map(({ title, utility, icon: Icon, fields }) => (
+      <SegmentedTabs tabs={TABS} value={tab} onChange={setTab} label="סוג תעריף" />
+
+      {groups.filter((g) => g.key === tab).map((group) => renderGroup(group, settings))}
+    </>
+  );
+
+  function renderGroup(
+    { title, utility, icon: Icon, fields }: GroupDef,
+    current: TariffSettings
+  ) {
+    return (
         <section key={title} className="sheet" data-utility={utility}>
           <h2 className="sheet-title">
             {Icon && <Icon size={19} aria-hidden="true" />}
@@ -151,7 +178,7 @@ function UtilityTariffSettings() {
                     type="number"
                     min="0"
                     step={step ?? "0.01"}
-                    value={settings[field]}
+                    value={current[field]}
                     onChange={(event) => updateField(field, event.target.value)}
                   />
                   <span className="unit">{unit}</span>
@@ -160,9 +187,8 @@ function UtilityTariffSettings() {
             ))}
           </div>
         </section>
-      ))}
-    </>
-  );
+    );
+  }
 }
 
 export default UtilityTariffSettings;

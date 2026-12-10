@@ -49,6 +49,9 @@ export function EmailsTable({ messages, busy, onPreview, onRetry }: EmailsTableP
 
               <td>
                 <StatusBadge status={message.status} />
+                {message.status === EMAIL_STATUS.pending && message.attempts > 0 && (
+                  <span className="row-error nowrap">ניסיונות שנכשלו: {message.attempts}</span>
+                )}
               </td>
 
               <td className="num nowrap">

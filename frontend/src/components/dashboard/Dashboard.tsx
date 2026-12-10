@@ -1,4 +1,4 @@
-import { Settings2, Users, type LucideIcon } from "lucide-react";
+import { Mail, Settings2, Sparkles, Users, type LucideIcon } from "lucide-react";
 import { usePartners } from "../../hooks/usePartners";
 import { Alert } from "../ui/Alert";
 import { PageHeader } from "../ui/PageHeader";
@@ -21,10 +21,22 @@ const shortcuts: {
     icon: Users,
   },
   {
+    page: "emails",
+    title: "דואר אלקטרוני",
+    description: "מעקב אחר דוחות שנשלחו או ממתינים לשליחה, צפייה והדפסה.",
+    icon: Mail,
+  },
+  {
     page: "settings",
     title: "תעריפים",
     description: "עדכון מחירי חשמל, מים ומע״מ לחישוב.",
     icon: Settings2,
+  },
+  {
+    page: "agent",
+    title: "שאל את בילס",
+    description: "שאלות על הקריאות והחישובים, וזיהוי חריגות בצריכה.",
+    icon: Sparkles,
   },
 ];
 
@@ -40,7 +52,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     <>
       <PageHeader
         title="דף הבית"
-        description="תמונת מצב של המערכת, והמשך עבודה."
+        description="ניהול שותפים, מעקב אחר צריכה וחלוקה פשוטה של ההוצאות."
       />
 
       {error && <Alert tone="error">{error}</Alert>}
@@ -61,7 +73,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       </dl>
 
       <section className="sheet">
-        <h2 className="sheet-title">להמשיך מכאן</h2>
+        <h2 className="sheet-title">קיצורי דרך</h2>
 
         <ul className="shortcut-list">
           {shortcuts.map(({ page, title, description, icon: Icon }) => (

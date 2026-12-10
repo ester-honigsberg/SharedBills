@@ -29,7 +29,7 @@ export function PartnersTable({
     return (
       <EmptyState
         title="עדיין לא נוספו שותפים"
-        description="הוסיפי את השותף הראשון כדי להתחיל להזין קריאות."
+        description="הוסף את השותף הראשון כדי להתחיל להזין קריאות."
         action={
           <Button variant="primary" icon={<Plus size={17} />} onClick={onAdd}>
             הוספת שותף
@@ -45,7 +45,7 @@ export function PartnersTable({
         <thead>
           <tr>
             <th>שותף</th>
-            <th>מייל</th>
+            <th>דואר אלקטרוני</th>
             <th>תפקיד</th>
             <th>סטטוס</th>
             <th>
@@ -77,9 +77,11 @@ export function PartnersTable({
               </td>
 
               <td>
-                <Badge tone={partner.isActive ? "success" : "muted"}>
-                  {partner.isActive ? "פעיל" : "לא פעיל"}
-                </Badge>
+                <span className="status-slot">
+                  <Badge tone={partner.isActive ? "success" : "muted"}>
+                    {partner.isActive ? "פעיל" : "לא פעיל"}
+                  </Badge>
+                </span>
               </td>
 
               <td>
@@ -96,7 +98,12 @@ export function PartnersTable({
                     <Pencil size={16} />
                   </IconButton>
 
-                  <Button size="sm" onClick={() => onToggleActive(partner)} disabled={saving}>
+                  <Button
+                    size="sm"
+                    className="btn--fixed"
+                    onClick={() => onToggleActive(partner)}
+                    disabled={saving}
+                  >
                     {partner.isActive ? "השבתה" : "הפעלה"}
                   </Button>
                 </div>

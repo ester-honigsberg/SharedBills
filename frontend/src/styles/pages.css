@@ -411,3 +411,74 @@
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
+
+/* ===== כניסה למערכת ===== */
+.auth-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: var(--bg);
+}
+
+.auth-card {
+  display: grid;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 8px 28px rgb(22 33 58 / 0.08);
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.auth-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.auth-lead {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.link-button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--focus);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.auth-local {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.auth-local summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.auth-local ol {
+  margin: 10px 0 0;
+  padding-inline-start: 20px;
+  line-height: 1.7;
+}

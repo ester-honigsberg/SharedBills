@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { IconButton } from "./Button";
 
@@ -41,7 +42,8 @@ export function Modal({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [busy, onClose]);
 
-  return (
+  // מוצג ישירות תחת body, כדי שלא יירש צבעים/סגנונות מהאזור שפתח אותו (למשל הסרגל הצדדי)
+  return createPortal(
     <div
       className="modal-backdrop"
       onMouseDown={(event) => {
@@ -71,6 +73,7 @@ export function Modal({
 
         {footer && <footer className="modal-footer">{footer}</footer>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

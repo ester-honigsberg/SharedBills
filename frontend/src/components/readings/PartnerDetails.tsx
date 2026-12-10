@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Droplets, Plus, Zap } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { errorMessage } from "../../api";
 import { findCalculation, useCalculations } from "../../hooks/useCalculations";
 import { deleteReading, useMeterReadings } from "../../hooks/useMeterReadings";
@@ -11,6 +11,7 @@ import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { EmptyState, Loading } from "../ui/EmptyState";
 import { PageHeader } from "../ui/PageHeader";
+import { UtilityTabs } from "../ui/UtilityTabs";
 import { DeleteReadingDialog } from "./DeleteReadingDialog";
 import { ReadingFormDialog } from "./ReadingFormDialog";
 import { ReadingsTable } from "./ReadingsTable";
@@ -21,11 +22,6 @@ type PartnerDetailsProps = {
 };
 
 type FormDialog = { reading?: MeterReading } | null;
-
-const utilityTabs: { utility: UtilityType; icon: typeof Zap }[] = [
-  { utility: "electricity", icon: Zap },
-  { utility: "water", icon: Droplets },
-];
 
 function PartnerDetails({ partner, onBack }: PartnerDetailsProps) {
   const [utility, setUtility] = useState<UtilityType>("electricity");
@@ -112,22 +108,7 @@ function PartnerDetails({ partner, onBack }: PartnerDetailsProps) {
         }
       />
 
-      <div className="segmented" role="tablist" aria-label="סוג מונה">
-        {utilityTabs.map(({ utility: tab, icon: Icon }) => (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            data-utility={tab}
-            aria-selected={utility === tab}
-            className="segmented-tab"
-            onClick={() => changeUtility(tab)}
-          >
-            <Icon size={17} aria-hidden="true" />
-            {UTILITY_LABEL[tab]}
-          </button>
-        ))}
-      </div>
+      <UtilityTabs value={utility} onChange={changeUtility} />
 
       <section className="sheet sheet--flush" data-utility={utility} role="tabpanel">
         <div className="sheet-head">
@@ -163,7 +144,7 @@ function PartnerDetails({ partner, onBack }: PartnerDetailsProps) {
         ) : readings.length === 0 ? (
           <EmptyState
             title={`עדיין אין קריאות ${label}`}
-            description="הוסיפי קריאה כדי שתהיה אפשרות לחשב את החשבון."
+            description="הוסף קריאה כדי שתהיה אפשרות לחשב את החשבון."
           />
         ) : (
           <ReadingsTable

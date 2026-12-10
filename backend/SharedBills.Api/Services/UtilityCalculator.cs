@@ -61,25 +61,25 @@ public static class UtilityCalculator
         UtilityCalculationInput input, UtilityTariffSettings t, int days, decimal kwh)
     {
         // תשלום בגין צריכה = קוט"ש * מחיר לקוט"ש
-        var consumptionAmount = Money(kwh * t.ElectricityPricePerKwh);
+        var consumptionAmount = Precise(kwh * t.ElectricityPricePerKwh);
 
         // תשלום קבוע: (חלוקה + אספקה) * 12 / 365 = מחיר ליום; כפול ימים, לחלק לשותפים
         var fixedPerDay =
             (t.ElectricityFixedDistributionPrice + t.ElectricityFixedSupplyPrice)
             * MonthsInYear / DaysInYear;
-        var fixedAmount = Money(fixedPerDay * days / input.PartnerCount);
+        var fixedAmount = Precise(fixedPerDay * days / input.PartnerCount);
 
         // תשלום הספק: מחיר KVA * כמות KVA / 365 = מחיר ליום; כפול ימים, לחלק לשותפים
         var kvaPerDay = t.ElectricityKvaPrice * t.ElectricityKvaQuantity / DaysInYear;
-        var kvaAmount = Money(kvaPerDay * days / input.PartnerCount);
+        var kvaAmount = Precise(kvaPerDay * days / input.PartnerCount);
 
         var subtotal = consumptionAmount + fixedAmount + kvaAmount;
-        var vat = Money(subtotal * t.VatRate);
+        var vat = Precise(subtotal * t.VatRate);
 
         return new UtilityCalculationResult(
             days, kwh, 0m, kwh,
             consumptionAmount, fixedAmount, kvaAmount,
-            subtotal, vat, subtotal + vat);
+            subtotal, vat, Money(subtotal + vat));
     }
 
     private static UtilityCalculationResult CalculateWater(
@@ -93,15 +93,20 @@ public static class UtilityCalculator
 
         var totalConsumption = measured + sharedDifference;
 
-        var consumptionAmount = Money(totalConsumption * t.WaterPricePerCubicMeter);
-        var vat = Money(consumptionAmount * t.VatRate);
+        var consumptionAmount = Precise(totalConsumption * t.WaterPricePerCubicMeter);
+        var vat = Precise(consumptionAmount * t.VatRate);
 
         return new UtilityCalculationResult(
             days, measured, Math.Round(sharedDifference, 4), Math.Round(totalConsumption, 4),
             consumptionAmount, 0m, 0m,
-            consumptionAmount, vat, consumptionAmount + vat);
+            consumptionAmount, vat, Money(consumptionAmount + vat));
     }
 
+    // סכומי ביניים (צריכה, קבוע, הספק, מע"מ) נשמרים ב-4 ספרות אחרי הנקודה
+    private static decimal Precise(decimal value) =>
+        Math.Round(value, 4, MidpointRounding.AwayFromZero);
+
+    // רק הסה"כ הסופי לתשלום מעוגל לאגורות
     private static decimal Money(decimal value) =>
         Math.Round(value, 2, MidpointRounding.AwayFromZero);
 }

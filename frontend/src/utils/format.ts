@@ -7,11 +7,12 @@ export function formatNumber(value: number, maxDecimals = 3): string {
   return value.toLocaleString("he-IL", { maximumFractionDigits: maxDecimals });
 }
 
-export function formatMoney(value: number): string {
+/** סכום בש״ח. ברירת מחדל 2 ספרות (סה״כ לתשלום); סכומי ביניים מוצגים ב-4. */
+export function formatMoney(value: number, decimals = 2): string {
   return `${value.toLocaleString("he-IL", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} ₪`;
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}\u00A0₪`;
 }
 
 /** מוסיף ימים לתאריך בפורמט yyyy-MM-dd. */
@@ -35,7 +36,9 @@ export function countDaysInclusive(from: string, to: string): number | null {
 
 /** תאריך ושעה מקומיים בפורמט dd/MM/yyyy HH:mm (תואם לשאר התאריכים באתר). */
 export function formatDateTime(isoUtc: string): string {
-  const date = new Date(isoUtc);
+  // ערך בלי אזור זמן (בלי Z או +02:00) הוא UTC - מוסיפים Z כדי שיומר לשעון המקומי
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(isoUtc);
+  const date = new Date(hasZone ? isoUtc : `${isoUtc}Z`);
   const pad = (n: number) => String(n).padStart(2, "0");
 
   return (

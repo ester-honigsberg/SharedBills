@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Printer } from "lucide-react";
 import { errorMessage } from "../../api";
 import { fetchMessageHtml } from "../../hooks/useEmailOutbox";
 import type { EmailMessage } from "../../types";
@@ -19,6 +20,13 @@ type State =
 
 export function EmailPreviewDialog({ message, onClose }: EmailPreviewDialogProps) {
   const [state, setState] = useState<State>({ status: "loading" });
+  const frameRef = useRef<HTMLIFrameElement>(null);
+
+  const print = () => {
+    const frame = frameRef.current?.contentWindow;
+    frame?.focus();
+    frame?.print();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -43,18 +51,32 @@ export function EmailPreviewDialog({ message, onClose }: EmailPreviewDialogProps
       subtitle={`נמען: ${message.toEmail}`}
       size="lg"
       onClose={onClose}
-      footer={<Button onClick={onClose}>סגירה</Button>}
+      footer={
+        <>
+          <Button
+            variant="primary"
+            icon={<Printer size={17} />}
+            onClick={print}
+            disabled={state.status !== "ready"}
+          >
+            הדפסה
+          </Button>
+          <Button onClick={onClose}>סגירה</Button>
+        </>
+      }
     >
       {state.status === "loading" && <Loading>טוען דוח…</Loading>}
 
       {state.status === "error" && <Alert tone="error">{state.message}</Alert>}
 
       {state.status === "ready" && (
-        // sandbox ריק: התוכן מוצג כמסמך בלבד, בלי סקריפטים
+        // בלי allow-scripts: התוכן מוצג כמסמך בלבד ולא מריץ סקריפטים.
+        // allow-same-origin ו-allow-modals נדרשים רק כדי שהכפתור "הדפסה" יוכל להדפיס אותו.
         <iframe
+          ref={frameRef}
           className="email-frame"
           title={message.subject}
-          sandbox=""
+          sandbox="allow-same-origin allow-modals"
           srcDoc={state.html}
         />
       )}

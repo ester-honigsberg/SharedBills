@@ -32,16 +32,13 @@ public class PartnersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Partner>> Create(Partner partner)
     {
+        // שותף ראשי אחד בלבד: סימון שותף חדש כראשי מעביר אליו את התפקיד
         if (partner.IsPrimary)
         {
-            bool primaryExists = await _context.Partners
-                .AnyAsync(p => p.IsPrimary);
-
-            if (primaryExists)
-            {
-                return BadRequest("כבר קיים שותף ראשי במערכת.");
-            }
+            await DemoteOtherPrimariesAsync(exceptId: 0);
         }
+
+        NormalizeBankDetails(partner);
 
         _context.Partners.Add(partner);
         await _context.SaveChangesAsync();
@@ -63,24 +60,43 @@ public class PartnersController : ControllerBase
             return NotFound("השותף לא נמצא.");
         }
 
+        // סימון שותף כראשי מעביר אליו את התפקיד. ביטול הסימון מותר: אז אין שותף ראשי.
         if (updatedPartner.IsPrimary && !partner.IsPrimary)
         {
-            bool primaryExists = await _context.Partners
-                .AnyAsync(p => p.IsPrimary && p.Id != id);
-
-            if (primaryExists)
-            {
-                return BadRequest("כבר קיים שותף ראשי במערכת.");
-            }
+            await DemoteOtherPrimariesAsync(exceptId: id);
         }
 
         partner.Name = updatedPartner.Name;
         partner.Email = updatedPartner.Email;
         partner.IsPrimary = updatedPartner.IsPrimary;
         partner.IsActive = updatedPartner.IsActive;
+        partner.BankDetails = updatedPartner.BankDetails;
+        NormalizeBankDetails(partner);
 
         await _context.SaveChangesAsync();
 
         return Ok(partner);
+    }
+
+    private async Task DemoteOtherPrimariesAsync(int exceptId)
+    {
+        var others = await _context.Partners
+            .Where(p => p.IsPrimary && p.Id != exceptId)
+            .ToListAsync();
+
+        foreach (var other in others)
+        {
+            other.IsPrimary = false;
+            // פרטי הבנק שייכים לשותף הראשי הנוכחי בלבד
+            other.BankDetails = null;
+        }
+    }
+
+    // פרטי בנק נשמרים רק לשותף ראשי, ושדה ריק נשמר כ-null
+    private static void NormalizeBankDetails(Partner partner)
+    {
+        partner.BankDetails = partner.IsPrimary && !string.IsNullOrWhiteSpace(partner.BankDetails)
+            ? partner.BankDetails.Trim()
+            : null;
     }
 }

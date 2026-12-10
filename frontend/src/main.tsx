@@ -7,6 +7,9 @@ import "./styles/layout.css";
 import "./styles/ui.css";
 import "./styles/pages.css";
 import App from "./App.tsx";
+import { installEnterNavigation } from "./utils/enterNavigation";
+
+installEnterNavigation();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

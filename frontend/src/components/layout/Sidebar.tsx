@@ -1,5 +1,8 @@
-import { LayoutDashboard, Sparkles, Mail, Settings2, Users, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { KeyRound, LayoutDashboard, LogOut, Sparkles, Mail, Settings2, Users, type LucideIcon } from "lucide-react";
+import { logout } from "../../auth";
 import type { Page } from "../../types";
+import { ChangePasswordDialog } from "../auth/ChangePasswordDialog";
 
 type SidebarProps = {
   page: Page;
@@ -9,9 +12,9 @@ type SidebarProps = {
 const items: { page: Page; label: string; icon: LucideIcon }[] = [
   { page: "dashboard", label: "דף הבית", icon: LayoutDashboard },
   { page: "partners", label: "שותפים וקריאות", icon: Users },
-  { page: "agent", label: "עוזר חכם", icon: Sparkles },
-  { page: "emails", label: "מיילים", icon: Mail },
+  { page: "emails", label: "דואר אלקטרוני", icon: Mail },
   { page: "settings", label: "תעריפים", icon: Settings2 },
+  { page: "agent", label: "שאל את בילס", icon: Sparkles },
 ];
 
 function BrandMark() {
@@ -31,6 +34,8 @@ function BrandMark() {
 }
 
 export function Sidebar({ page, onNavigate }: SidebarProps) {
+  const [changingPassword, setChangingPassword] = useState(false);
+
   return (
     <aside className="rail">
       <div className="rail-brand">
@@ -52,6 +57,19 @@ export function Sidebar({ page, onNavigate }: SidebarProps) {
           </button>
         ))}
       </nav>
+
+      <div className="rail-footer">
+        <button type="button" className="rail-link" onClick={() => setChangingPassword(true)}>
+          <KeyRound size={19} aria-hidden="true" />
+          החלפת סיסמה
+        </button>
+        <button type="button" className="rail-link" onClick={() => void logout()}>
+          <LogOut size={19} aria-hidden="true" />
+          התנתקות
+        </button>
+      </div>
+
+      {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
     </aside>
   );
 }

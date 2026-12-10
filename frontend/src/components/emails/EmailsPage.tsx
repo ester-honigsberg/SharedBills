@@ -98,7 +98,7 @@ export function EmailsPage() {
   return (
     <>
       <PageHeader
-        title="מיילים"
+        title="דואר אלקטרוני"
         description="דוחות החישוב שממתינים לשליחה ואלה שכבר נשלחו. ההודעות נשלחות אוטומטית כשיש חיבור לאינטרנט."
         actions={
           <>
@@ -143,7 +143,7 @@ export function EmailsPage() {
             title={filter === "all" ? "אין הודעות בתור" : "אין הודעות בסטטוס הזה"}
             description={
               filter === "all"
-                ? "דוחות יופיעו כאן אחרי שמירת חישוב עם הכנת דוח מייל."
+                ? "דוחות יופיעו כאן אחרי שמירת חישוב עם הכנת דוח בדואר אלקטרוני."
                 : undefined
             }
           />

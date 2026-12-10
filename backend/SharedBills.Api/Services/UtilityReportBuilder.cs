@@ -49,7 +49,7 @@ public static class UtilityReportBuilder
             sb.Append("</p>");
         }
 
-        sb.Append("<p style=\"font-weight:bold;\">תודה רבה</p>");
+        sb.Append("<p style=\"font-weight:bold;text-align:center;margin-top:24px;\">תודה רבה</p>");
         sb.Append("</div></body></html>");
 
         return new UtilityReport(subject, sb.ToString());
@@ -83,11 +83,11 @@ public static class UtilityReportBuilder
         var kvaPerDay = c.ElectricityKvaPrice * c.ElectricityKvaQuantity / 365m;
 
         sb.Append("<p style=\"margin:18px 0 6px;\">");
-        sb.Append($"מחיר לקוט\"ש: {Num(c.ElectricityPricePerKwh)}<br>");
+        sb.Append($"מחיר לקוט\"ש: {Price(c.ElectricityPricePerKwh)}<br>");
         sb.Append($"סה\"כ צריכה בקוט\"ש: {Num(kwh)}<br>");
-        sb.Append($"מחיר קבוע חלוקה: {Num(c.ElectricityFixedDistributionPrice)} &nbsp; ");
-        sb.Append($"מחיר קבוע אספקה: {Num(c.ElectricityFixedSupplyPrice)}<br>");
-        sb.Append($"מחיר ל-KVA: {Num(c.ElectricityKvaPrice)} &nbsp; ");
+        sb.Append($"מחיר קבוע חלוקה: {Price(c.ElectricityFixedDistributionPrice)} &nbsp; ");
+        sb.Append($"מחיר קבוע אספקה: {Price(c.ElectricityFixedSupplyPrice)}<br>");
+        sb.Append($"מחיר ל-KVA: {Price(c.ElectricityKvaPrice)} &nbsp; ");
         sb.Append($"כמות הספק ב-KVA: {Num(c.ElectricityKvaQuantity)}");
         sb.Append("</p>");
 
@@ -96,18 +96,18 @@ public static class UtilityReportBuilder
         sb.Append(DataRow(
             "תשלום בגין צריכה",
             "סה\"כ קוט\"ש × מחיר לקוט\"ש",
-            $"{Num(kwh)} × {Num(c.ElectricityPricePerKwh)}",
-            Money(c.ConsumptionAmount)));
+            $"{Num(kwh)} × {Price(c.ElectricityPricePerKwh)}",
+            Amount(c.ConsumptionAmount)));
         sb.Append(DataRow(
             "תשלום קבוע",
             "(קבוע חלוקה + קבוע אספקה) × 12 ÷ 365 = מחיר קבוע ליום; × ימים ÷ שותפים",
-            $"({Num(c.ElectricityFixedDistributionPrice)} + {Num(c.ElectricityFixedSupplyPrice)}) × 12 ÷ 365 = {PerDay(fixedPerDay)}; × {c.Days} ÷ {n}",
-            Money(c.FixedAmount)));
+            $"({Price(c.ElectricityFixedDistributionPrice)} + {Price(c.ElectricityFixedSupplyPrice)}) × 12 ÷ 365 = {PerDay(fixedPerDay)}; × {c.Days} ÷ {n}",
+            Amount(c.FixedAmount)));
         sb.Append(DataRow(
             "תשלום בגין הספק",
             "מחיר KVA × כמות KVA ÷ 365 = מחיר הספק ליום; × ימים ÷ שותפים",
-            $"{Num(c.ElectricityKvaPrice)} × {Num(c.ElectricityKvaQuantity)} ÷ 365 = {PerDay(kvaPerDay)}; × {c.Days} ÷ {n}",
-            Money(c.KvaAmount)));
+            $"{Price(c.ElectricityKvaPrice)} × {Num(c.ElectricityKvaQuantity)} ÷ 365 = {PerDay(kvaPerDay)}; × {c.Days} ÷ {n}",
+            Amount(c.KvaAmount)));
         AppendTotals(sb, c);
         sb.Append("</table>");
     }
@@ -120,7 +120,7 @@ public static class UtilityReportBuilder
         var totalConsumption = measured + c.SharedWaterDifference;
 
         sb.Append("<p style=\"margin:18px 0 6px;\">");
-        sb.Append($"תעריף למ\"ק: {Num(c.WaterPricePerCubicMeter)}</p>");
+        sb.Append($"תעריף למ\"ק: {Price(c.WaterPricePerCubicMeter)}</p>");
 
         sb.Append(TableStart());
         sb.Append(HeaderRow("סעיף", "אופן החישוב", "החישוב בפועל", "סכום"));
@@ -142,8 +142,8 @@ public static class UtilityReportBuilder
         sb.Append(DataRow(
             "תשלום בגין צריכה",
             "סה\"כ צריכה × תעריף למ\"ק",
-            $"{Num(totalConsumption, 4)} × {Num(c.WaterPricePerCubicMeter)}",
-            Money(c.ConsumptionAmount)));
+            $"{Num(totalConsumption, 4)} × {Price(c.WaterPricePerCubicMeter)}",
+            Amount(c.ConsumptionAmount)));
         AppendTotals(sb, c);
         sb.Append("</table>");
     }
@@ -152,9 +152,9 @@ public static class UtilityReportBuilder
 
     private static void AppendTotals(StringBuilder sb, PartnerUtilityCalculation c)
     {
-        sb.Append(BoldRow("סה\"כ ללא מע\"מ", "", "", Money(c.SubtotalBeforeVat)));
+        sb.Append(BoldRow("סה\"כ ללא מע\"מ", "", "", Amount(c.SubtotalBeforeVat)));
         sb.Append(DataRow(
-            $"מע\"מ {Num(c.VatRate * 100m)}%", "", "", Money(c.VatAmount)));
+            $"מע\"מ {Num(c.VatRate * 100m)}%", "", "", Amount(c.VatAmount)));
         sb.Append(BoldRow("סה\"כ כולל מע\"מ", "", "", Money(c.TotalAmount)));
     }
 
@@ -175,8 +175,11 @@ public static class UtilityReportBuilder
     private static string RowCore(string[] cells, bool bold)
     {
         var weight = bold ? "font-weight:bold;" : "";
-        return "<tr>" + string.Concat(cells.Select(v =>
-            $"<td style=\"border:1px solid #cbd5e1;padding:8px;{weight}\">{E(v)}</td>")) + "</tr>";
+        var last = cells.Length - 1;
+
+        // עמודת הסכום (האחרונה) לא נשברת, כדי שסימן ₪ יישאר בשורה של המספר
+        return "<tr>" + string.Concat(cells.Select((v, i) =>
+            $"<td style=\"border:1px solid #cbd5e1;padding:8px;{weight}{(i == last ? "white-space:nowrap;" : "")}\">{E(v)}</td>")) + "</tr>";
     }
 
     private static string E(string value) => WebUtility.HtmlEncode(value);
@@ -189,5 +192,12 @@ public static class UtilityReportBuilder
 
     private static string PerDay(decimal v) => Math.Round(v, 4).ToString("0.0000", Inv);
 
-    private static string Money(decimal v) => v.ToString("#,##0.00", Inv) + " ₪";
+    // תעריף - עד 4 ספרות אחרי הנקודה (למשל 0.5383)
+    private static string Price(decimal v) => Num(v, 4);
+
+    // רווח קשיח (NBSP) בין הסכום לסימן ₪ - שלא יירדו לשורות נפרדות
+    // סכום ביניים - 4 ספרות אחרי הנקודה; רק הסה"כ לתשלום מוצג ב-2 ספרות
+    private static string Amount(decimal v) => v.ToString("#,##0.0000", Inv) + "\u00A0₪";
+
+    private static string Money(decimal v) => v.ToString("#,##0.00", Inv) + "\u00A0₪";
 }
